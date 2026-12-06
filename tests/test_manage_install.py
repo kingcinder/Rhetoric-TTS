@@ -48,6 +48,14 @@ def manage(tmp_path: Path, monkeypatch):
     return module
 
 
+def test_managed_engine_install_respects_doctor_cloudpickle_pin(manage, monkeypatch):
+    commands = []
+    monkeypatch.setattr(manage, "run_command", lambda args, **kwargs: commands.append(args))
+    manage.install_dependencies(Path(sys.executable), pytorch_runtime="cpu")
+    engine = next(args for args in commands if "librosa==0.11.0" in args)
+    assert "cloudpickle==3.1.2" in engine
+
+
 def test_desktop_file_path_uses_xdg_data_home(manage, tmp_path, monkeypatch) -> None:
     monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "xdg"))
     assert manage.desktop_file_path() == tmp_path / "xdg" / "applications" / "rhetoric.desktop"
