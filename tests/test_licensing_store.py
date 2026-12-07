@@ -85,7 +85,8 @@ def test_readonly_install_saves_activation_in_user_config(
     user_store = config_home / "rhetoric" / store.STORE_FILENAME
     assert result.state == "saved"
     assert user_store.is_file()
-    assert stat.S_IMODE(user_store.stat().st_mode) == 0o600
+    if os.name == "posix":
+        assert stat.S_IMODE(user_store.stat().st_mode) == 0o600
     assert not (install_root / store.STORE_FILENAME).exists()
     loaded = store.load_token(install_root)
     assert loaded.state == "loaded"

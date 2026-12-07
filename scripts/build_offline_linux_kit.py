@@ -135,7 +135,7 @@ def stage_models(model_cache: Path, vulkan_model: Path, destination: Path) -> di
     (destination / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     all_model_files = sorted(path for path in destination.rglob("*") if path.is_file())
     (destination / "SHA256SUMS").write_text(
-        "".join(f"{_sha256(path)}  {path.relative_to(destination)}\n" for path in all_model_files),
+        "".join(f"{_sha256(path)}  {path.relative_to(destination).as_posix()}\n" for path in all_model_files),
         encoding="utf-8",
     )
     return manifest
@@ -357,7 +357,7 @@ def build_kit(
         *sorted(path for path in (kit_dir / "audio.cpp").rglob("*") if path.is_file()),
     ]
     (kit_dir / "SHA256SUMS").write_text(
-        "".join(f"{_sha256(path)}  {path.relative_to(kit_dir)}\n" for path in sorted(set(base_files))),
+        "".join(f"{_sha256(path)}  {path.relative_to(kit_dir).as_posix()}\n" for path in sorted(set(base_files))),
         encoding="utf-8",
     )
     archive.parent.mkdir(parents=True, exist_ok=True)

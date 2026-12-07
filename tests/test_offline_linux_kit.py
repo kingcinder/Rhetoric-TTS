@@ -224,7 +224,8 @@ def test_kit_builder_stages_pinned_audio_cpp_binary_and_radv_package(tmp_path: P
 
     staged_cli = kit / "audio.cpp" / "bin" / "audiocpp_cli"
     assert staged_cli.read_bytes() == b"executable"
-    assert staged_cli.stat().st_mode & 0o111
+    if sys.platform != "win32":
+        assert staged_cli.stat().st_mode & 0o111
     assert (kit / "runtime-debs" / mesa.name).read_bytes() == b"debian package"
     assert "audio.cpp/bin/audiocpp_cli" in (kit / "SHA256SUMS").read_text()
     assert (kit / "Seashells/generic/english_male_1.wav").read_bytes() == b"stock reference"
