@@ -13,7 +13,6 @@ def configure_frozen_numba_cache() -> None:
 
 
 def main() -> int:
-    configure_frozen_numba_cache()
     multiprocessing.freeze_support()
     if len(sys.argv) > 1 and sys.argv[1] == "--rhetoric-render-subprocess":
         from rhetoric.render_subprocess import main as render_subprocess_main
@@ -31,4 +30,6 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    # Set up the cache before freeze_support dispatches bundled worker processes.
+    configure_frozen_numba_cache()
     raise SystemExit(main())

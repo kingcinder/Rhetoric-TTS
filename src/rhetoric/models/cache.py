@@ -308,6 +308,10 @@ class ProjectCache:
         with path.open("rb") as handle:
             return pickle.load(handle)
 
+    def prepare_stem_exports(self) -> None:
+        """Create the shared export directory before synthesis workers start."""
+        self._confined_path("stems").mkdir(exist_ok=True)
+
     def export_stem(self, stem_path: str | Path, relative_path: str) -> Path:
         destination = self._confined_path(relative_path)
 

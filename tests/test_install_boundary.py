@@ -45,7 +45,7 @@ def _online_pip_commands(venv_python: Path) -> list[tuple[str, ...]]:
         (python, "-m", "pip", "install", "-e", ".[ml]"),
         (
             python, "-m", "pip", "install",
-            "librosa==0.11.0", "s3tokenizer", "diffusers==0.38.0",
+            "cloudpickle==3.1.2", "librosa==0.11.0", "s3tokenizer", "diffusers==0.38.0",
             "huggingface-hub==1.33.0",
             "conformer==0.3.2", "safetensors==0.8.0", "PyYAML>=6.0", "spacy-pkuseg",
             "pyloudnorm", "omegaconf", "ml-dtypes<0.6",
@@ -163,7 +163,7 @@ def _offline_pip_commands(venv_python: Path, wheels_dir: Path) -> list[tuple[str
         (python, "-m", "pip", "install", *wheel_args, "-e", ".[ml]"),
         (
             python, "-m", "pip", "install", *wheel_args,
-            "librosa==0.11.0", "s3tokenizer", "diffusers==0.38.0",
+            "cloudpickle==3.1.2", "librosa==0.11.0", "s3tokenizer", "diffusers==0.38.0",
             "huggingface-hub==1.33.0",
             "conformer==0.3.2", "safetensors==0.8.0", "PyYAML>=6.0", "spacy-pkuseg",
             "pyloudnorm", "omegaconf", "ml-dtypes<0.6", "resemble-perth==1.1.0",

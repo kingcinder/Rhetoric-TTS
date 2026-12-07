@@ -172,7 +172,7 @@ jobs:
           # artifact is what survives; the number also separates a signal death
           # (128+N) from an ordinary test failure.
           status=0
-          ./.venv/bin/pytest 2>&1 | tee ci-test-logs/pytest.txt || status=$?
+          ./.venv/bin/pytest -v -o faulthandler_timeout=90 2>&1 | tee ci-test-logs/pytest.txt || status=$?
           echo "$status" | tee ci-test-logs/suite-exit-code.txt
           exit "$status"
 
@@ -203,7 +203,7 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path ci-test-logs | Out-Null
-          .\.venv\Scripts\pytest.exe 2>&1 | Tee-Object -FilePath ci-test-logs\pytest.txt
+          .\.venv\Scripts\pytest.exe -v -o faulthandler_timeout=90 2>&1 | Tee-Object -FilePath ci-test-logs\pytest.txt
           exit $LASTEXITCODE
 
       - name: Upload suite failure log
@@ -793,7 +793,7 @@ jobs:
       - name: Native Parity, Attestation And Gate Tests
         shell: bash
         run: >-
-          ./.venv/bin/python -m pytest -q
+          ./.venv/bin/python -m pytest -v -o faulthandler_timeout=90
           tests/test_native_core.py
           tests/test_native_attestation.py
           tests/test_serial_gate_depth.py

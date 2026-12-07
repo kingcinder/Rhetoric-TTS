@@ -6,7 +6,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 import pytest
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QApplication, QComboBox, QWidget
+from PySide6.QtWidgets import QApplication, QComboBox, QHBoxLayout, QWidget
 
 from rhetoric.device_support import CUDADeviceInfo, DeviceModeOption
 from rhetoric.inference_wizard import InferenceSetupWizard, STAGES, hardware_summary
@@ -166,6 +166,29 @@ def test_discovery_wizard_exposes_default_folder_preferences(qt_app):
         assert wizard.output_folder_edit.text() == "/repo/Output"
         assert wizard.remember_input_folder.isChecked() is True
         assert wizard.remember_output_folder.isChecked() is True
+    finally:
+        wizard.close()
+        main_window.deleteLater()
+
+
+def test_shown_input_stage_keeps_both_path_editors_usable(qt_app):
+    main_window = QWidget()
+    wizard = InferenceSetupWizard(main_window, devices=[], mode="full")
+    try:
+        wizard._stage_index = next(i for i, stage in enumerate(wizard._stages) if stage.key == "input")
+        wizard._render_stage()
+        wizard.resize(wizard.minimumSizeHint())
+        wizard.show()
+        qt_app.processEvents()
+        for editor in (wizard.input_folder_edit, wizard.output_folder_edit):
+            row = editor.parentWidget()
+            layout = row.layout()
+            assert isinstance(layout, QHBoxLayout)
+            assert layout.stretch(layout.indexOf(editor)) > 0
+            assert editor.isVisible()
+            assert editor.width() >= max(96, editor.minimumSizeHint().width())
+            assert editor.height() > 0
+            assert row.rect().contains(editor.geometry())
     finally:
         wizard.close()
         main_window.deleteLater()

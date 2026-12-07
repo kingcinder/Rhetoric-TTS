@@ -55,6 +55,10 @@ _NON_HASH_TOKENS = frozenset(
         "3724240",  # core-dump ProcStatus process ids (Pid=/PPid=/NSpgid=/NSsid=), crash-evidence findings
         "3724241",  # …same quote
         "3724243",  # …same quote
+        "20261119",  # date embedded in the RC13 release evidence paths
+        "20261120",  # date embedded in the RC13 verification paths
+        "b1fcd5e4",  # RC13 offline archive SHA-256 prefix, not a Git commit
+        "8883329c",  # RC13 Debian package SHA-256 prefix, not a Git commit
         "20260928",  # the date inside a synthetic crash-record filename (crash-20260928-…json), campaign plan
         "aaaaaaaa",  # the placeholder stem of that same synthetic filename
         "5bb1f6ee",  # model revision hash (ResembleAI/chatterbox) — not a commit citation

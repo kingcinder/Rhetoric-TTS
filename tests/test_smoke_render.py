@@ -9,6 +9,7 @@ import yaml
 
 pytestmark = pytest.mark.slow
 
+import rhetoric.pipeline as pipeline_module
 from rhetoric.models.project import VoiceProfile
 from rhetoric.models.project import VoiceSettings
 from rhetoric.models.settings import RenderSettings, SpeakerSettings; from rhetoric.pipeline import RhetoricPipeline, RenderProgress
@@ -61,6 +62,24 @@ def test_deterministic_smoke_render_runs_end_to_end(tmp_path: Path) -> None:
     assert render_timings["segments"][0]["content_start_seconds"] == 0.0
     assert render_timings["output"]["path"].endswith(".flac")
     assert "segment 1/4" in render_trace
+
+
+def test_parallel_stem_export_directory_exists_before_dispatch(tmp_path, monkeypatch):
+    original = pipeline_module._run_tasks_with_worker_pool
+    dispatched = []
+
+    def check_directory(tasks, engine_cls, variant, device, project_dir, *args, **kwargs):
+        assert any(task.export_stems for task in tasks)
+        assert (Path(project_dir) / "stems").is_dir()
+        dispatched.append(project_dir)
+        return original(tasks, engine_cls, variant, device, project_dir, *args, **kwargs)
+
+    monkeypatch.setattr(pipeline_module, "_should_use_worker_pool", lambda *args, **kwargs: True)
+    monkeypatch.setattr(pipeline_module, "_run_tasks_with_worker_pool", check_directory)
+    result = run_deterministic_smoke_render(tmp_path)
+
+    assert dispatched
+    assert result.stem_count == 4
 
 
 def test_deterministic_markdown_smoke_render_runs_end_to_end(tmp_path: Path) -> None:

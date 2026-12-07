@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import importlib.util
 import subprocess
+import sys
 from pathlib import Path
 
 TOOL_PATH = Path(__file__).resolve().parents[1] / "scripts" / "commit_slices.py"
@@ -222,7 +223,7 @@ def test_validate_refuses_an_all_clean_rerun_of_the_landed_attribution_fix(
     tool = _load_tool()
     fix_paths = ("tests/test_record_integrity.py", "tests/helpers.py")
     landed = subprocess.run(
-        ["git", "clone", "--quiet", "--depth", "1", f"file://{REPO_ROOT}", str(tmp_path / "clone")],
+        ["git", "clone", "--quiet", "--depth", "1", "-c", "core.longpaths=true", REPO_ROOT.as_uri(), str(tmp_path / "clone")],
         check=True,
         capture_output=True,
         text=True,
@@ -652,7 +653,8 @@ def test_verify_success_continues_to_the_journal(tmp_path: Path) -> None:
     (repo / "a.py").write_text("a", encoding="utf-8")
     slice_file = tmp_path / "slices.txt"
     slice_file.write_text(
-        "# --- A ---\na.py\n! test -f a.py\n>> Add the slice.\n", encoding="utf-8"
+        f"# --- A ---\na.py\n! \"{sys.executable}\" -c \"from pathlib import Path; assert Path(\x27a.py\x27).is_file()\"\n>> Add the slice.\n",
+        encoding="utf-8",
     )
     exit_code = tool.main(
         [

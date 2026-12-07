@@ -5,9 +5,13 @@ import os
 import shutil
 import subprocess
 import sys
+from collections.abc import Iterator
+from tempfile import TemporaryDirectory
 from pathlib import Path
 
 import pytest
+
+from scripts.sign_release_artifact import gpg_path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = REPO_ROOT / "scripts" / "sign_release_artifact.py"
@@ -18,49 +22,62 @@ def test_release_signing_helper_is_available() -> None:
 
 
 @pytest.fixture
-def signer(tmp_path: Path) -> tuple[dict[str, str], str]:
+def signer() -> Iterator[tuple[dict[str, str], str]]:
     gpg = shutil.which("gpg")
     if gpg is None:
         pytest.skip("gpg is required for release-signing tests")
-    home = tmp_path / "gnupg"
-    home.mkdir(mode=0o700)
-    env = os.environ.copy()
-    env["GNUPGHOME"] = str(home)
-    made = subprocess.run(
-        [
-            gpg,
-            "--batch",
-            "--pinentry-mode",
-            "loopback",
-            "--passphrase",
-            "",
-            "--quick-generate-key",
-            "Rhetoric Test Signer <test@example.invalid>",
-            "ed25519",
-            "sign",
-            "1d",
-        ],
-        env=env,
-        text=True,
-        capture_output=True,
-        timeout=30,
-        check=False,
-    )
-    assert made.returncode == 0, made.stderr
-    listing = subprocess.run(
-        [gpg, "--batch", "--with-colons", "--list-secret-keys"],
-        env=env,
-        text=True,
-        capture_output=True,
-        timeout=10,
-        check=True,
-    )
-    fingerprint = next(
-        row.split(":")[9]
-        for row in listing.stdout.splitlines()
-        if row.startswith("fpr:")
-    )
-    return env, fingerprint
+    # MSYS GPG's agent uses a length-limited socket path. The named pytest
+    # fixture directory can exceed that limit on GitHub's Windows runners.
+    with TemporaryDirectory(prefix="rtg-") as directory:
+        home = Path(directory)
+        env = os.environ.copy()
+        env["GNUPGHOME"] = gpg_path(gpg, home)
+        gpgconf = Path(gpg).with_name("gpgconf" + (".exe" if os.name == "nt" else ""))
+        try:
+            made = subprocess.run(
+                [
+                    gpg,
+                    "--batch",
+                    "--pinentry-mode",
+                    "loopback",
+                    "--passphrase",
+                    "",
+                    "--quick-generate-key",
+                    "Rhetoric Test Signer <test@example.invalid>",
+                    "ed25519",
+                    "sign",
+                    "1d",
+                ],
+                env=env,
+                text=True,
+                capture_output=True,
+                timeout=30,
+                check=False,
+            )
+            assert made.returncode == 0, made.stderr
+            listing = subprocess.run(
+                [gpg, "--batch", "--with-colons", "--list-secret-keys"],
+                env=env,
+                text=True,
+                capture_output=True,
+                timeout=10,
+                check=True,
+            )
+            fingerprint = next(
+                row.split(":")[9]
+                for row in listing.stdout.splitlines()
+                if row.startswith("fpr:")
+            )
+            yield env, fingerprint
+        finally:
+            if gpgconf.is_file():
+                subprocess.run(
+                    [str(gpgconf), "--kill", "gpg-agent"],
+                    env=env,
+                    capture_output=True,
+                    timeout=10,
+                    check=False,
+                )
 
 
 def _run(env: dict[str, str], *args: str) -> subprocess.CompletedProcess[str]:

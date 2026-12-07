@@ -45,6 +45,8 @@ PERTH_GIT_PACKAGE = (
 )
 PERTH_OFFLINE_PACKAGE = "resemble-perth==1.1.0"
 CHATTERBOX_ENGINE_PACKAGES = (
+    # Managed installs skip the Chatterbox extra, but doctor still checks its pin.
+    "cloudpickle==3.1.2",
     "librosa==0.11.0",
     "s3tokenizer",
     "diffusers==0.38.0",
