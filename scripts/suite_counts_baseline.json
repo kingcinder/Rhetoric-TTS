@@ -914,6 +914,22 @@
       ],
       "skipped_ids_complete": false
     },
+    "b9878c731c9d380a2ba784e29c0c837fc97d84f3": {
+      "errors": 0,
+      "exit_code": 0,
+      "failed": 0,
+      "passed": 2294,
+      "skipped": 92,
+      "skipped_ids": [
+        "tests/test_vulkan_backend.py::test_vulkan_backend_smoke_requires_device",
+        "tests/test_vulkan_setup.py::test_model_download_plan_refuses_when_free_space_is_insufficient",
+        "tests/test_vulkan_setup.py::test_model_download_plan_reports_total_and_free_space",
+        "tests/test_vulkan_setup.py::test_run_vulkan_setup_build_failure",
+        "tests/test_vulkan_setup.py::test_run_vulkan_setup_builds_and_downloads",
+        "tests/test_windows_install_smoke.py::test_refuses_to_run_off_windows"
+      ],
+      "skipped_ids_complete": false
+    },
     "bb0c9846fb44c91d99a6f68e43eaad03001dabc8": {
       "errors": 0,
       "exit_code": 0,
