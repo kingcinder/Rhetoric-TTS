@@ -44,6 +44,20 @@ def _gpg() -> str:
     return binary
 
 
+def gpg_path(binary: str, path: Path) -> str:
+    """Translate native paths for Git-for-Windows' MSYS GnuPG."""
+    if os.name == "nt":
+        cygpath = Path(binary).with_name("cygpath.exe")
+        if cygpath.is_file():
+            return subprocess.run(
+                [str(cygpath), "-u", str(path)],
+                capture_output=True,
+                text=True,
+                check=True,
+            ).stdout.strip()
+    return str(path)
+
+
 def _valid_signature_fingerprints(result: subprocess.CompletedProcess[str]) -> set[str]:
     fingerprints: set[str] = set()
     for line in result.stdout.splitlines():
@@ -58,8 +72,9 @@ def _valid_signature_fingerprints(result: subprocess.CompletedProcess[str]) -> s
 
 
 def _verify_signature(artifact: Path, signature: Path, expected: str) -> None:
+    binary = _gpg()
     result = subprocess.run(
-        [_gpg(), "--batch", "--status-fd=1", "--verify", str(signature), str(artifact)],
+        [binary, "--batch", "--status-fd=1", "--verify", gpg_path(binary, signature), gpg_path(binary, artifact)],
         capture_output=True,
         text=True,
         check=False,
@@ -94,17 +109,18 @@ def _sign(args: argparse.Namespace) -> dict[str, object]:
     if signature.exists() or metadata.exists():
         raise SigningError("signature or metadata path already exists; refusing to overwrite")
     before_size, before_hash = _digest(artifact)
+    binary = _gpg()
     completed = subprocess.run(
         [
-            _gpg(),
+            binary,
             "--armor",
             "--detach-sign",
             "--local-user",
             expected,
             "--output",
-            str(signature),
+            gpg_path(binary, signature),
             "--",
-            str(artifact),
+            gpg_path(binary, artifact),
         ],
         capture_output=True,
         text=True,

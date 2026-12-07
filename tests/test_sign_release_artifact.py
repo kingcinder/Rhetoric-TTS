@@ -9,6 +9,8 @@ from pathlib import Path
 
 import pytest
 
+from scripts.sign_release_artifact import gpg_path
+
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = REPO_ROOT / "scripts" / "sign_release_artifact.py"
 
@@ -25,7 +27,7 @@ def signer(tmp_path: Path) -> tuple[dict[str, str], str]:
     home = tmp_path / "gnupg"
     home.mkdir(mode=0o700)
     env = os.environ.copy()
-    env["GNUPGHOME"] = str(home)
+    env["GNUPGHOME"] = gpg_path(gpg, home)
     made = subprocess.run(
         [
             gpg,
