@@ -1391,6 +1391,11 @@ class RhetoricPipeline:
         # only the finished audio is written to plan.output_dir.
         project_cache_root = project_work_dir or render_project_dir(plan.source_path)
         project_cache = ProjectCache(project_cache_root)
+        if settings.export_stems:
+            # Windows can resolve a missing file inconsistently while another
+            # worker creates its parent. Initialize the shared folder first;
+            # every export still validates its own destination.
+            project_cache.prepare_stem_exports()
         conditioning: dict[str, ChatterboxConditioning] = {}
         stem_segments: list[tuple[int, AudioSegment]] = []
         timing_entries: list[dict[str, Any]] = []
