@@ -85,6 +85,7 @@ def test_readonly_install_stores_acceptance_in_user_config(
 ) -> None:
     config_home = root / "home" / ".config"
     monkeypatch.setenv("XDG_CONFIG_HOME", str(config_home))
+    monkeypatch.setenv("APPDATA", str(config_home))
     monkeypatch.setattr(eula_acceptance.os, "access", lambda path, mode: Path(path) != root)
 
     path = eula_acceptance.record_acceptance(root)
